@@ -1,0 +1,85 @@
+
+name: Atualizar resultados CAIXA (Mega-Sena e Lotofácil)
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"  # a cada 6h (UTC). Ajuste se quiser.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Preparar pastas
+        run: |
+          set -e
+          mkdir -p docs/api/megasena docs/api/lotofacil tmp
+
+      - name: Baixar latest (CAIXA oficial)
+        run: |
+          set -e
+          curl -fsS "https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena"  -H "Accept: application/json" -o tmp/megasena.json
+          curl -fsS "https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil" -H "Accept: application/json" -o tmp/lotofacil.json
+
+      - name: Validar JSON
+        run: |
+          set -e
+          jq -e . tmp/megasena.json   >/dev/null
+          jq -e . tmp/lotofacil.json  >/dev/null
+
+      - name: Normalizar e atualizar history.json (mantem ultimos 600)
+        run: |
+          set -e
+          update_one () {
+            GAME="$1"
+            FILE="tmp/${GAME}.json"
+            OUT_DIR="docs/api/${GAME}"
+            mkdir -p "$OUT_DIR"
+
+            # Concurso e dezenas (CAIXA usa listaDezenas)
+            CONCURSO=$(jq -r '.numero' "$FILE")
+            DATA=$(jq -r '.dataApuracao // .dataPorExtenso // ""' "$FILE")
+            # listaDezenas vem como strings; converte para numeros
+            DEZENAS=$(jq -c '[.listaDezenas[]|tonumber]' "$FILE")
+
+            # latest.json: salvamos um formato pequeno
+            jq -n --argjson concurso "$CONCURSO" --arg data "$DATA" --argjson dezenas "$DEZENAS" \
+              '{concurso: $concurso, data: $data, dezenas: $dezenas}' > "$OUT_DIR/latest.json"
+
+            # history.json: se nao existir, cria
+            if [ ! -f "$OUT_DIR/history.json" ]; then echo '[]' > "$OUT_DIR/history.json"; fi
+
+            # adiciona somente se concurso novo
+            HAS=$(jq --argjson c "$CONCURSO" 'map(select(.concurso==$c)) | length' "$OUT_DIR/history.json")
+            if [ "$HAS" -eq 0 ]; then
+              jq --argjson c "$CONCURSO" --arg data "$DATA" --argjson dezenas "$DEZENAS" \
+                '. + [{concurso:$c, data:$data, dezenas:$dezenas}] | sort_by(.concurso) | (if length>600 then .[-600:] else . end)' \
+                "$OUT_DIR/history.json" > "$OUT_DIR/history.tmp" && mv "$OUT_DIR/history.tmp" "$OUT_DIR/history.json"
+              echo "${GAME}: concurso ${CONCURSO} adicionado ao historico."
+            else
+              echo "${GAME}: sem concurso novo."
+            fi
+          }
+
+          update_one megasena
+          update_one lotofacil
+
+      - name: Commitar se mudou
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add docs/api/megasena/*.json docs/api/lotofacil/*.json
+          if git diff --cached --quiet; then
+            echo "Sem mudancas."
+            exit 0
+          fi
+          git commit -m "Atualiza resultados CAIXA (Mega/Lotofacil)"
+          git push

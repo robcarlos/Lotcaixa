@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-br" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<link rel="stylesheet" href="./assets/app.css"/>
+<link rel="icon" href="./assets/logo.png"/>
+<title>Mestre da Loteria — Lotofácil</title>
+</head>
+<body data-page="lotofacil">
+  <button class="theme-toggle" id="themeToggleFixed" title="Alternar tema (Tricolor/Dark/Claro)" aria-label="Alternar tema" type="button">
+    <span class="ico">🌗</span>
+    <span class="label">Tema</span>
+  </button>
+
+<div class="app">
+  
+<aside class="sidebar">
+  <a href="./index.html" style="text-decoration:none;color:inherit">
+    <div class="brand">
+      <div class="logo"><img src="./assets/logo.png" alt="Logo"/></div>
+      <div>
+        <h1>Mestre da Loteria</h1>
+        <p>Sorte Certa • Mega-Sena & Lotofácil</p>
+      </div>
+    </div>
+  </a>
+  <div class="tri"></div>
+  <nav class="nav">
+    <a href="./index.html"><span class="ico">🏠</span>Início</a>
+    <a href="./megasena.html"><span class="ico">🎲</span>Mega-Sena</a>
+    <a href="./lotofacil.html"><span class="ico">🍀</span>Lotofácil</a>
+  </nav>
+  <div class="section-title">Ferramentas</div>
+  <div class="side-actions"><button type="button" data-view="view-gerador">🎲 Gerador</button>
+<button type="button" data-view="view-estatisticas">📊 Estatísticas</button>
+<button type="button" data-view="view-historico">🗂️ Histórico</button></div>
+  <div class="footer">Dados: CAIXA (Actions) • Site estático GitHub Pages</div>
+</aside>
+
+  <main class="content">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end">
+      <div>
+        <h2 class="page-title">Lotofácil</h2>
+        <p class="sub">Menu lateral por jogo: gerador, estatísticas premium e histórico oficial CAIXA.</p>
+      </div>
+      <div class="kpis" style="max-width:820px">
+        <div class="card kpi"><div class="label">Último concurso</div><div class="value" id="kpiConcurso">-</div></div>
+        <div class="card kpi"><div class="label">Data</div><div class="value" id="kpiData">-</div></div>
+        <div class="card kpi"><div class="label">Base estatística</div><div class="value" id="kpiBase">-</div></div>
+        <div class="card kpi"><div class="label">Concursos no histórico</div><div class="value" id="kpiTotal">-</div></div>
+      </div>
+    </div>
+
+    <section class="card pad" style="margin-top:14px">
+      <div class="grid2">
+        <div class="field">
+          <div class="stats-selector">
+          <div class="field" style="margin:0;min-width:240px;">
+            <label for="stats-base">Escolha a base de estatística</label>
+            <select id="stats-base">
+              <option value="50">Últimos 50</option>
+              <option value="100">Últimos 100</option>
+              <option value="200" selected>Últimos 200</option>
+              <option value="400">Últimos 400</option>
+              <option value="600">Todo histórico (até 600)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Base para estatísticas (últimos N concursos)</label>
+          <select id="baseN">
+            <option value="50">Últimos 50</option>
+            <option value="100">Últimos 100</option>
+            <option value="200" selected>Últimos 200</option>
+            <option value="400">Últimos 400</option>
+            <option value="600">Todo histórico (até 600)</option>
+          </select>
+        </div>
+        <div class="notice">Dica: estatística mostra frequência, atraso (recência) e tendência ↑↓ (base vs janela anterior). Use a Seleção opcional para guiar o gerador.</div>
+      </div>
+    </section>
+
+    <section id="view-gerador" class="view active" style="margin-top:14px">
+      <div class="grid2">
+        <div class="card pad">
+          <h3 style="margin:0 0 10px;font-family:var(--serif)">1) Seleção (opcional)</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:10px">
+            <button class="btn burgundy" id="step1" type="button">1. Excluir até 5 dezenas</button>
+            <button class="btn" id="step2" type="button">2. Marcar 5 quentes</button>
+            <button class="btn" id="step3" type="button">3. Marcar repetidas</button>
+            <button class="btn gold" id="step4" type="button">4. Completar seleção</button>
+            <button class="btn" id="clearSel" type="button">Limpar</button>
+          </div>
+          <div class="num-grid lf" id="grid" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card pad">
+          <h3 style="margin:0 0 10px;font-family:var(--serif)">2) Gerar jogos</h3>
+          <div class="grid2">
+            <div class="field">
+              <label>Quantidade de dezenas por jogo</label>
+              <input id="k" type="number"/>
+            </div>
+            <div class="field">
+              <label>Quantidade de jogos</label>
+              <input id="numGames" type="number" value="10"/>
+            </div>
+          </div>
+          <div class="grid2" style="margin-top:10px">
+            <div class="field">
+              <label>Paridade preferida (pares)</label>
+              <select id="parityPref">
+                <option value="">Não forçar</option>
+                <option value="0">0 pares</option>
+                <option value="1">1 par</option>
+                <option value="2">2 pares</option>
+                <option value="3">3 pares</option>
+                <option value="4">4 pares</option>
+                <option value="5">5 pares</option>
+                <option value="6">6 pares</option>
+                <option value="7">7 pares</option>
+                <option value="8">8 pares</option>
+                <option value="9">9 pares</option>
+                <option value="10">10 pares</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tolerância da paridade (±)</label>
+              <input id="parityTol" type="number" value="1"/>
+            </div>
+          </div>
+          <div style="margin-top:12px" class="btnrow">
+            <button class="btn primary" id="generate" type="button">Gerar jogos</button>
+          </div>
+          <div id="gamesOut" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-estatisticas" class="view" style="margin-top:14px">
+      <div class="card pad">
+        <h3 style="margin:0 0 8px;font-family:var(--serif)">Resumo rápido</h3>
+        <div class="grid2">
+          <div><div style="color:var(--muted);font-size:12px">🔥 Top 10 quentes</div><div style="font-family:var(--mono);font-size:16px" id="hotList">-</div></div>
+          <div><div style="color:var(--muted);font-size:12px">🧊 Top 10 frias (menos sorteadas)</div><div style="font-family:var(--mono);font-size:16px" id="coldList">-</div></div>
+          <div><div style="color:var(--muted);font-size:12px">⏳ Top 10 atrasadas (maior recência)</div><div style="font-family:var(--mono);font-size:16px" id="delayList">-</div></div>
+          <div class="notice">Sugestão de uso: combine quentes + atrasadas e evite extremos. Use "Excluir" para bloquear dezenas que você não quer.</div>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:14px">
+        <div class="card pad">
+          <h3 style="margin:0 0 10px;font-family:var(--serif)">Frequência & Recência</h3>
+          <div class="field" style="max-width:320px">
+            <label>Ordenar por</label>
+            <select id="sortBy">
+              <option value="freq" selected>Frequência</option>
+              <option value="delay">Atraso (recência)</option>
+              <option value="trend">Tendência ↑↓</option>
+              <option value="n">Dezena</option>
+            </select>
+          </div>
+          <div id="freqTable" style="margin-top:10px"></div>
+        </div>
+        <div class="card pad">
+          <h3 style="margin:0 0 10px;font-family:var(--serif)">Padrões</h3>
+          <div style="margin-bottom:10px" class="notice">Os padrões são calculados na base selecionada (últimos N concursos).</div>
+          <h4 style="margin:0 0 8px">🔁 Padrão das repetidas</h4>
+          <div id="repTable" style="margin-bottom:12px"></div>
+          <h4 style="margin:0 0 8px">⚖️ Pares e Ímpares (Top padrões)</h4>
+          <div id="parTable"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-historico" class="view" style="margin-top:14px">
+      <div id="latestBox"></div>
+      <div class="card pad" style="margin-top:14px">
+        <h3 style="margin:0 0 10px;font-family:var(--serif)">Histórico</h3>
+        <div class="grid2">
+          <div class="field">
+            <label>Buscar por número do concurso</label>
+            <input id="concursoQuery" placeholder="Ex.: 3120"/>
+          </div>
+          <div class="notice">Mostramos até 200 registros para manter a página leve.</div>
+        </div>
+        <div id="histTable" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="toast" class="toast"><p class="t"></p><p class="m"></p></div>
+<script src="./assets/app.js"></script>
+</body>
+</html>

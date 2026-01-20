@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-br" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<link rel="stylesheet" href="./assets/app.css"/>
+<link rel="icon" href="./assets/logo.png"/>
+<title>Mestre da Loteria — Início</title>
+</head>
+<body data-page="index">
+  <button class="theme-toggle" id="themeToggleFixed" title="Alternar tema (Tricolor/Dark/Claro)" aria-label="Alternar tema" type="button">
+    <span class="ico">🌗</span>
+    <span class="label">Tema</span>
+  </button>
+
+<div class="app">
+  <aside class="sidebar">
+    <a href="./index.html" style="text-decoration:none;color:inherit">
+      <div class="brand">
+        <div class="logo"><img src="./assets/logo.png" alt="Logo"/></div>
+        <div>
+          <h1>Mestre da Loteria</h1>
+          <p>Sorte Certa • Mega-Sena & Lotofácil</p>
+        </div>
+      </div>
+    </a>
+    <div class="tri"></div>
+    <nav class="nav">
+      <a href="./index.html"><span class="ico">🏠</span>Início</a>
+      <a href="./megasena.html"><span class="ico">🎲</span>Mega-Sena</a>
+      <a href="./lotofacil.html"><span class="ico">🍀</span>Lotofácil</a>
+    </nav>
+    <div class="footer">Use o menu para entrar em cada modalidade.</div>
+  </aside>
+  <main class="content">
+    <h2 class="page-title">Painel Inicial</h2>
+    <p class="sub">Escolha uma modalidade no menu. Cada página tem Gerador, Estatísticas e Histórico (menu lateral por jogo).</p>
+
+    <div class="card pad" style="margin-top:14px">
+      <h3 style="margin:0 0 6px;font-family:var(--serif)">Como funciona a atualização oficial</h3>
+      <p style="margin:0;color:var(--muted)">O GitHub Actions baixa os resultados no endpoint oficial da CAIXA e grava em <code>docs/api/</code>. O site lê esses JSONs localmente (sem CORS) e calcula as estatísticas.</p>
+      <div style="margin-top:12px" class="grid2">
+        <div class="card pad">
+          <h4 style="margin:0 0 8px">Mega-Sena</h4>
+          <p style="margin:0;color:var(--muted)">Gerador com seleção opcional (exclusões + quentes + repetidas + completar), paridade preferida e estatísticas premium.</p>
+          <div style="margin-top:10px"><a class="btn primary" href="./megasena.html">Abrir Mega-Sena</a></div>
+        </div>
+        <div class="card pad">
+          <h4 style="margin:0 0 8px">Lotofácil</h4>
+          <p style="margin:0;color:var(--muted)">Mesmo padrão profissional: seleção opcional, gerador, histórico e painel completo de frequência/recência.</p>
+          <div style="margin-top:10px"><a class="btn primary" href="./lotofacil.html">Abrir Lotofácil</a></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toast" class="toast"><p class="t"></p><p class="m"></p></div>
+<script src="./assets/app.js"></script>
+</body>
+</html>
